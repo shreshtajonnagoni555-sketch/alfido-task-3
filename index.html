@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DevPulse — GitHub Explorer</title>
+  <meta name="description" content="Explore GitHub repositories and developers with real-time data, advanced search, and stunning UI." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="stylesheet" href="https://unpkg.com/aos@2.3.4/dist/aos.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- ===== NAVBAR ===== -->
+<nav class="navbar" role="navigation" aria-label="Main navigation">
+  <div class="nav-container">
+    <a href="#" class="nav-logo" aria-label="DevPulse Home">
+      <span class="logo-icon"><i class="fa-brands fa-github"></i></span>
+      <span class="logo-text">Dev<span class="accent">Pulse</span></span>
+    </a>
+    <div class="nav-links" role="menubar">
+      <a href="#explore" class="nav-link" role="menuitem">Explore</a>
+      <a href="#trending" class="nav-link" role="menuitem">Trending</a>
+      <a href="#favorites" class="nav-link" role="menuitem">
+        <i class="fa-solid fa-heart"></i> Favorites
+        <span class="fav-badge" id="favBadge" aria-label="Favorites count">0</span>
+      </a>
+    </div>
+    <div class="nav-actions">
+      <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark/light mode" title="Toggle theme">
+        <i class="fa-solid fa-moon" id="themeIcon"></i>
+      </button>
+      <button class="nav-menu-btn" id="navMenuBtn" aria-label="Open menu" aria-expanded="false">
+        <i class="fa-solid fa-bars"></i>
+      </button>
+    </div>
+  </div>
+  <div class="mobile-menu" id="mobileMenu" aria-hidden="true">
+    <a href="#explore" class="mobile-link">Explore</a>
+    <a href="#trending" class="mobile-link">Trending</a>
+    <a href="#favorites" class="mobile-link">Favorites</a>
+  </div>
+</nav>
+
+<!-- ===== HERO SECTION ===== -->
+<section class="hero" id="hero" aria-labelledby="heroTitle">
+  <div class="hero-bg">
+    <div class="hero-orb orb-1"></div>
+    <div class="hero-orb orb-2"></div>
+    <div class="hero-orb orb-3"></div>
+    <canvas id="particleCanvas" aria-hidden="true"></canvas>
+  </div>
+  <div class="hero-content">
+    <div class="hero-badge" data-aos="fade-down" data-aos-duration="600">
+      <i class="fa-solid fa-bolt"></i> Real-time GitHub Data
+    </div>
+    <h1 class="hero-title" id="heroTitle" data-aos="fade-up" data-aos-duration="800" data-aos-delay="100">
+      Discover the World's<br /><span class="gradient-text">Best Developers</span>
+    </h1>
+    <p class="hero-subtitle" data-aos="fade-up" data-aos-duration="800" data-aos-delay="200">
+      Explore repositories, track trending projects, and find top GitHub developers — all powered by the live GitHub API.
+    </p>
+    <div class="hero-search-wrap" data-aos="fade-up" data-aos-duration="800" data-aos-delay="300">
+      <div class="hero-search-box" role="search">
+        <i class="fa-solid fa-magnifying-glass search-icon" aria-hidden="true"></i>
+        <input
+          type="search"
+          id="heroSearch"
+          class="hero-search-input"
+          placeholder="Search repositories or users…"
+          aria-label="Search repositories or users"
+          autocomplete="off"
+        />
+        <div class="search-suggestions" id="searchSuggestions" role="listbox" aria-label="Search suggestions"></div>
+      </div>
+      <button class="btn-primary" id="heroSearchBtn" aria-label="Search">
+        <i class="fa-solid fa-search"></i> Search
+      </button>
+    </div>
+    <div class="hero-stats" data-aos="fade-up" data-aos-duration="800" data-aos-delay="400">
+      <div class="stat-item">
+        <span class="stat-number" id="statRepos">0</span>
+        <span class="stat-label">Repositories</span>
+      </div>
+      <div class="stat-divider" aria-hidden="true"></div>
+      <div class="stat-item">
+        <span class="stat-number" id="statDevs">0</span>
+        <span class="stat-label">Developers</span>
+      </div>
+      <div class="stat-divider" aria-hidden="true"></div>
+      <div class="stat-item">
+        <span class="stat-number" id="statStars">0</span>
+        <span class="stat-label">Stars Today</span>
+      </div>
+    </div>
+  </div>
+  <div class="hero-scroll-hint" aria-hidden="true">
+    <span>Scroll to explore</span>
+    <i class="fa-solid fa-chevron-down bounce"></i>
+  </div>
+</section>
+
+<!-- ===== TRENDING SECTION ===== -->
+<section class="section trending-section" id="trending" aria-labelledby="trendingTitle">
+  <div class="container">
+    <div class="section-header" data-aos="fade-up">
+      <div class="section-tag"><i class="fa-solid fa-fire"></i> Trending</div>
+      <h2 class="section-title" id="trendingTitle">Trending Repositories</h2>
+      <p class="section-subtitle">Most starred repositories on GitHub right now</p>
+    </div>
+    <div class="trending-tabs" data-aos="fade-up" data-aos-delay="100" role="tablist" aria-label="Trending period">
+      <button class="tab-btn active" data-period="daily" role="tab" aria-selected="true">Today</button>
+      <button class="tab-btn" data-period="weekly" role="tab" aria-selected="false">This Week</button>
+      <button class="tab-btn" data-period="monthly" role="tab" aria-selected="false">This Month</button>
+    </div>
+    <div class="trending-grid" id="trendingGrid" role="list" aria-live="polite" aria-label="Trending repositories"></div>
+  </div>
+</section>
+
+<!-- ===== EXPLORE SECTION ===== -->
+<section class="section explore-section" id="explore" aria-labelledby="exploreTitle">
+  <div class="container">
+    <div class="section-header" data-aos="fade-up">
+      <div class="section-tag"><i class="fa-solid fa-compass"></i> Explore</div>
+      <h2 class="section-title" id="exploreTitle">Explore Repositories</h2>
+      <p class="section-subtitle">Search, filter, and discover open-source projects</p>
+    </div>
+
+    <!-- Filter Panel -->
+    <div class="filter-panel glass-card" data-aos="fade-up" data-aos-delay="100" role="search" aria-label="Filter repositories">
+      <div class="filter-row">
+        <div class="filter-group">
+          <label for="searchInput" class="filter-label"><i class="fa-solid fa-search"></i> Search</label>
+          <div class="input-wrap">
+            <input type="search" id="searchInput" class="filter-input" placeholder="e.g. react, machine learning…" aria-label="Search repositories" autocomplete="off" />
+            <span class="input-clear" id="clearSearch" aria-label="Clear search" role="button" tabindex="0" style="display:none"><i class="fa-solid fa-xmark"></i></span>
+          </div>
+        </div>
+        <div class="filter-group">
+          <label for="langFilter" class="filter-label"><i class="fa-solid fa-code"></i> Language</label>
+          <select id="langFilter" class="filter-select" aria-label="Filter by language">
+            <option value="">All Languages</option>
+            <option value="javascript">JavaScript</option>
+            <option value="typescript">TypeScript</option>
+            <option value="python">Python</option>
+            <option value="rust">Rust</option>
+            <option value="go">Go</option>
+            <option value="java">Java</option>
+            <option value="cpp">C++</option>
+            <option value="swift">Swift</option>
+            <option value="kotlin">Kotlin</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label for="sortFilter" class="filter-label"><i class="fa-solid fa-arrow-up-wide-short"></i> Sort By</label>
+          <select id="sortFilter" class="filter-select" aria-label="Sort repositories">
+            <option value="stars">Most Stars</option>
+            <option value="forks">Most Forks</option>
+            <option value="updated">Recently Updated</option>
+            <option value="help-wanted-issues">Help Wanted</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label for="topicFilter" class="filter-label"><i class="fa-solid fa-tag"></i> Topic</label>
+          <select id="topicFilter" class="filter-select" aria-label="Filter by topic">
+            <option value="">All Topics</option>
+            <option value="web">Web</option>
+            <option value="machine-learning">Machine Learning</option>
+            <option value="devops">DevOps</option>
+            <option value="mobile">Mobile</option>
+            <option value="game">Game</option>
+            <option value="security">Security</option>
+            <option value="blockchain">Blockchain</option>
+          </select>
+        </div>
+        <button class="btn-primary filter-search-btn" id="filterSearchBtn" aria-label="Apply filters">
+          <i class="fa-solid fa-filter"></i> Apply
+        </button>
+      </div>
+      <div class="active-filters" id="activeFilters" aria-live="polite"></div>
+    </div>
+
+    <!-- Results Info -->
+    <div class="results-info" id="resultsInfo" aria-live="polite"></div>
+
+    <!-- Repo Grid -->
+    <div class="repo-grid" id="repoGrid" role="list" aria-label="Repository results" aria-live="polite"></div>
+
+    <!-- Pagination -->
+    <div class="pagination" id="pagination" role="navigation" aria-label="Pagination"></div>
+  </div>
+</section>
+
+<!-- ===== FAVORITES SECTION ===== -->
+<section class="section favorites-section" id="favorites" aria-labelledby="favoritesTitle">
+  <div class="container">
+    <div class="section-header" data-aos="fade-up">
+      <div class="section-tag"><i class="fa-solid fa-heart"></i> Saved</div>
+      <h2 class="section-title" id="favoritesTitle">Your Favorites</h2>
+      <p class="section-subtitle">Repositories you've bookmarked for later</p>
+    </div>
+    <div class="favorites-actions" data-aos="fade-up" data-aos-delay="100">
+      <button class="btn-outline" id="clearFavBtn" aria-label="Clear all favorites">
+        <i class="fa-solid fa-trash"></i> Clear All
+      </button>
+    </div>
+    <div class="repo-grid" id="favGrid" role="list" aria-label="Favorite repositories" aria-live="polite">
+      <div class="empty-state" id="favEmpty">
+        <div class="empty-icon"><i class="fa-regular fa-heart"></i></div>
+        <h3>No favorites yet</h3>
+        <p>Click the heart icon on any repository to save it here.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== MODAL ===== -->
+<div class="modal-overlay" id="modalOverlay" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-hidden="true">
+  <div class="modal glass-card" id="modal">
+    <button class="modal-close" id="modalClose" aria-label="Close modal">
+      <i class="fa-solid fa-xmark"></i>
+    </button>
+    <div class="modal-content" id="modalContent"></div>
+  </div>
+</div>
+
+<!-- ===== TOAST ===== -->
+<div class="toast-container" id="toastContainer" aria-live="assertive" aria-atomic="true"></div>
+
+<!-- ===== FOOTER ===== -->
+<footer class="footer" role="contentinfo">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="nav-logo">
+          <span class="logo-icon"><i class="fa-brands fa-github"></i></span>
+          <span class="logo-text">Dev<span class="accent">Pulse</span></span>
+        </div>
+        <p class="footer-desc">A production-ready GitHub Explorer built with vanilla JS, real-time API data, and premium UI/UX design.</p>
+        <div class="footer-socials">
+          <a href="https://github.com" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><i class="fa-brands fa-github"></i></a>
+          <a href="https://twitter.com" target="_blank" rel="noopener noreferrer" aria-label="Twitter"><i class="fa-brands fa-x-twitter"></i></a>
+          <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><i class="fa-brands fa-linkedin"></i></a>
+        </div>
+      </div>
+      <div class="footer-links-col">
+        <h4>Features</h4>
+        <ul>
+          <li><a href="#explore">Explore Repos</a></li>
+          <li><a href="#trending">Trending</a></li>
+          <li><a href="#favorites">Favorites</a></li>
+        </ul>
+      </div>
+      <div class="footer-links-col">
+        <h4>API Credits</h4>
+        <ul>
+          <li><a href="https://docs.github.com/en/rest" target="_blank" rel="noopener noreferrer">GitHub REST API v3</a></li>
+          <li><a href="https://api.github.com" target="_blank" rel="noopener noreferrer">api.github.com</a></li>
+        </ul>
+      </div>
+      <div class="footer-links-col">
+        <h4>Tech Stack</h4>
+        <ul>
+          <li>HTML5 / CSS3</li>
+          <li>Vanilla JS ES6+</li>
+          <li>GitHub REST API</li>
+          <li>AOS Animations</li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2026 DevPulse. Built with <i class="fa-solid fa-heart" style="color:var(--accent-pink)"></i> for the open-source community.</p>
+      <p class="footer-note">Data provided by <a href="https://docs.github.com/en/rest" target="_blank" rel="noopener noreferrer">GitHub API</a></p>
+    </div>
+  </div>
+</footer>
+
+<script src="https://unpkg.com/aos@2.3.4/dist/aos.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
